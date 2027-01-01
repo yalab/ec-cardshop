@@ -1,0 +1,17 @@
+# Mutineer config. Command-line flags override this file.
+# These operators are the default set.
+operators:
+  - arithmetic
+  - comparison
+  - boolean_connector
+  - boolean_literal
+  - statement_removal
+
+# since: origin/main
+# Leave this commented so the first run is a full scan.
+
+rails: true
+
+# daemon: true
+# Leave this commented until the support matrix says the daemon fits.
+# The matrix is on https://davidteren.github.io/mutineer/rails.html#daemon

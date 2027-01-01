@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Mutation testing with mutineer (MIT). Fails below 85%. Extra arguments are passed through, e.g. --since origin/main
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export RAILS_ENV=test
+exec bundle exec mutineer run app/models app/services app/controllers app/jobs app/helpers \
+  --test test --rails --daemon --threshold 85 "$@"

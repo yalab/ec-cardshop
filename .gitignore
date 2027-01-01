@@ -19,3 +19,5 @@
 /infra/.terraform/
 *.tfstate*
 *.tfvars
+
+/.mutineer/

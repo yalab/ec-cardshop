@@ -15,3 +15,7 @@
 !/app/assets/builds/.keep
 /config/*.key
 .DS_Store
+
+/infra/.terraform/
+*.tfstate*
+*.tfvars

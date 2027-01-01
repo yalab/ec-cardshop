@@ -1,8 +1,4 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
-fi
-
+# Migrations are not run here: the deploy runs them once, as a Cloud Run job, before switching traffic.
 exec "${@}"

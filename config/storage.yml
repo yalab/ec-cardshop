@@ -25,3 +25,9 @@ local:
 #   service: Mirror
 #   primary: local
 #   mirrors: [ amazon, google, microsoft ]
+
+# Production. Credentials come from the Cloud Run service account, so there is no key file.
+google:
+  service: GCS
+  project: <%= ENV["GOOGLE_CLOUD_PROJECT"] %>
+  bucket: <%= ENV["GCS_BUCKET"] %>

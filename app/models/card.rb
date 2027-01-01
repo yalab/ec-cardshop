@@ -39,8 +39,18 @@ class Card < ApplicationRecord
 
   private
     def acceptable_image
-      return unless image.attached? && attachment_changes["image"]
-      errors.add(:image, "は PNG / JPEG / WebP にしてください") unless image.content_type.in?(IMAGE_TYPES)
+      return unless (change = attachment_changes["image"])
+
+      upload = change.attachable
+      io = upload.is_a?(Hash) ? upload[:io] : upload
+      # Sniff the bytes: the declared content type is whatever the client says it is.
+      unless io.respond_to?(:read) && sniff(io).in?(IMAGE_TYPES)
+        return errors.add(:image, "は PNG / JPEG / WebP にしてください")
+      end
       errors.add(:image, "は 5MB 以下にしてください") if image.byte_size > MAX_IMAGE_SIZE
+    end
+
+    def sniff(io)
+      Marcel::MimeType.for(io).tap { io.rewind }
     end
 end

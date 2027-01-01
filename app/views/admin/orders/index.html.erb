@@ -1,0 +1,18 @@
+<h1 class="mb-4 text-2xl font-bold">注文</h1>
+<nav class="mb-4 flex flex-wrap gap-3 text-sm">
+  <%= link_to "すべて", admin_orders_path, class: "underline" %>
+  <% Order::STATUSES.each do |status, label| %><%= link_to label, admin_orders_path(status: status), class: "underline" %><% end %>
+</nav>
+<ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white text-sm">
+  <% @orders.each do |order| %>
+    <li class="flex flex-wrap gap-4 p-3">
+      <%= link_to order.number, admin_order_path(order), class: "font-mono underline" %>
+      <span class="mr-auto"><%= order.user.email_address %></span>
+      <span><%= order.status_label %></span><span><%= yen order.total_yen %></span><span><%= l order.created_at, format: :short %></span>
+    </li>
+  <% end %>
+</ul>
+<nav class="mt-4 flex justify-between text-sm">
+  <span><%= link_to "← 前へ", admin_orders_path(status: params[:status], page: @page - 1) if @page > 1 %></span>
+  <span><%= link_to "次へ →", admin_orders_path(status: params[:status], page: @page + 1) if @has_next %></span>
+</nav>

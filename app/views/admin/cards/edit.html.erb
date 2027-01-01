@@ -1,0 +1,32 @@
+<h1 class="mb-4 text-2xl font-bold"><%= @card.name_in_database %></h1>
+<%= render "form", card: @card %>
+
+<h2 class="mt-10 mb-2 text-lg font-bold">出品</h2>
+<ul class="mb-6 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white text-sm">
+  <% @card.listings.order(:id).each do |listing| %>
+    <li class="flex flex-wrap items-end gap-3 p-3">
+      <span class="mr-auto font-semibold">状態<%= listing.condition %> / <%= Listing::LANGUAGES[listing.language] %> / <%= Listing::FINISHES[listing.finish] %>（在庫 <%= listing.stock %>）</span>
+      <%= form_with url: admin_listing_path(listing), method: :patch, scope: :listing, class: "flex flex-wrap items-end gap-3" do |f| %>
+        <label class="flex flex-col">価格(税込) <%= number_field_tag "listing[price_yen]", listing.price_yen, min: 1, id: nil, class: "#{input_classes} w-28" %></label>
+        <label class="flex flex-col">在庫の増減 <%= number_field_tag :stock_delta, 0, id: nil, class: "#{input_classes} w-24" %></label>
+        <label class="flex items-center gap-1 py-2">
+          <%= hidden_field_tag "listing[published]", "0", id: nil %><%= check_box_tag "listing[published]", "1", listing.published?, id: nil %> 公開</label>
+        <%= f.submit "更新", name: nil, class: button_classes(:secondary) %>
+      <% end %>
+      <%= button_to "削除", admin_listing_path(listing), method: :delete, class: button_classes(:danger), form: { data: { turbo_confirm: "削除しますか？" } } %>
+    </li>
+  <% end %>
+</ul>
+
+<h3 class="mb-2 font-semibold">出品を追加</h3>
+<%= form_with url: admin_card_listings_path(@card), class: "flex flex-wrap items-end gap-3 text-sm" do |f| %>
+  <label class="flex flex-col">状態 <%= select_tag "listing[condition]", options_for_select(Listing::CONDITIONS.invert.to_a), class: input_classes %></label>
+  <label class="flex flex-col">言語 <%= select_tag "listing[language]", options_for_select(Listing::LANGUAGES.invert.to_a), class: input_classes %></label>
+  <label class="flex flex-col">加工 <%= select_tag "listing[finish]", options_for_select(Listing::FINISHES.invert.to_a), class: input_classes %></label>
+  <label class="flex flex-col">価格(税込) <%= number_field_tag "listing[price_yen]", nil, min: 1, required: true, class: "#{input_classes} w-28" %></label>
+  <label class="flex flex-col">在庫 <%= number_field_tag "listing[stock]", 1, min: 0, required: true, class: "#{input_classes} w-24" %></label>
+  <%= hidden_field_tag "listing[published]", "1" %>
+  <%= f.submit "追加", name: nil, class: button_classes %>
+<% end %>
+
+<div class="mt-10"><%= button_to "このカードを削除", admin_card_path(@card), method: :delete, class: button_classes(:danger), form: { data: { turbo_confirm: "削除しますか？" } } %></div>

@@ -1,0 +1,21 @@
+<div class="mb-4 flex flex-wrap items-center gap-3">
+  <h1 class="mr-auto text-2xl font-bold">カード</h1>
+  <%= form_with url: admin_cards_path, method: :get, class: "flex gap-2" do |f| %>
+    <%= f.search_field :q, value: params[:q], "aria-label": "カード名", class: input_classes %>
+    <%= f.submit "検索", name: nil, class: button_classes(:secondary) %>
+  <% end %>
+  <%= link_to "カードを登録", new_admin_card_path, class: button_classes %>
+</div>
+<ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white text-sm">
+  <% @cards.each do |card| %>
+    <li class="flex flex-wrap gap-4 p-3">
+      <%= link_to card.name, edit_admin_card_path(card), class: "mr-auto font-semibold underline" %>
+      <span><%= card.set_name %> <%= card.card_number %> <%= card.rarity %></span>
+      <span>出品 <%= card.listings.size %> / 在庫 <%= card.listings.sum(&:stock) %></span>
+    </li>
+  <% end %>
+</ul>
+<nav class="mt-4 flex justify-between text-sm">
+  <span><%= link_to "← 前へ", admin_cards_path(q: params[:q], page: @page - 1) if @page > 1 %></span>
+  <span><%= link_to "次へ →", admin_cards_path(q: params[:q], page: @page + 1) if @has_next %></span>
+</nav>

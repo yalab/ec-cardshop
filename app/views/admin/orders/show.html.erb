@@ -1,0 +1,16 @@
+<h1 class="mb-2 text-2xl font-bold">注文 <span class="font-mono"><%= @order.number %></span></h1>
+<p class="mb-4"><strong><%= @order.status_label %></strong> / <%= @order.user.email_address %> / 経路: <%= @order.source %></p>
+<ul class="mb-4 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white text-sm">
+  <% @order.items.each do |item| %>
+    <li class="flex justify-between gap-2 p-3"><span><%= item.card_name %>（<%= item.detail %>）</span><span><%= yen item.unit_price_yen %> × <%= item.quantity %></span></li>
+  <% end %>
+</ul>
+<p class="mb-4 font-bold">合計 <%= yen @order.total_yen %></p>
+<address class="mb-6 text-sm not-italic"><%= @order.shipping_name %><br>〒<%= @order.shipping_postal_code %> <%= @order.shipping_address %><br><%= @order.shipping_phone %></address>
+<div class="flex gap-3">
+  <% if @order.status == "pending_payment" %><%= button_to "支払い済みにする", admin_order_path(@order), method: :patch, params: { status: "paid" }, class: button_classes %><% end %>
+  <% if @order.status == "paid" %><%= button_to "発送済みにする", admin_order_path(@order), method: :patch, params: { status: "shipped" }, class: button_classes %><% end %>
+  <% if @order.status.in?(%w[awaiting_approval pending_payment paid]) %>
+    <%= button_to "キャンセル", admin_order_path(@order), method: :patch, params: { status: "cancelled" }, class: button_classes(:danger), form: { data: { turbo_confirm: "キャンセルしますか？" } } %>
+  <% end %>
+</div>

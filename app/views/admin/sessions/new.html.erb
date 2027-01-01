@@ -1,0 +1,6 @@
+<h1 class="mb-4 text-2xl font-bold">管理者ログイン</h1>
+<%= form_with url: admin_session_path, class: "flex max-w-sm flex-col gap-3" do |f| %>
+  <label class="flex flex-col text-sm">メールアドレス <%= f.email_field :email_address, required: true, autocomplete: "username", class: input_classes %></label>
+  <label class="flex flex-col text-sm">パスワード <%= f.password_field :password, required: true, autocomplete: "current-password", class: input_classes %></label>
+  <%= f.submit "ログイン", class: button_classes %>
+<% end %>

@@ -1,0 +1,10 @@
+<%= form_with model: [ :admin, card ], class: "flex max-w-lg flex-col gap-3" do |f| %>
+  <%= render "shared/errors", record: card %>
+  <% { game: "タイトル", name: "カード名", set_name: "収録セット", card_number: "番号" }.each do |field, label| %>
+    <label class="flex flex-col text-sm"><%= label %> <%= f.text_field field, required: true, class: input_classes %></label>
+  <% end %>
+  <label class="flex flex-col text-sm">レアリティ <%= f.text_field :rarity, class: input_classes %></label>
+  <label class="flex flex-col text-sm">説明 <%= f.text_area :description, rows: 4, class: input_classes %></label>
+  <label class="flex flex-col text-sm">画像 (PNG / JPEG / WebP、5MB まで) <%= f.file_field :image, accept: Card::IMAGE_TYPES.join(","), class: input_classes %></label>
+  <%= f.submit card.new_record? ? "登録する" : "保存する", class: button_classes %>
+<% end %>

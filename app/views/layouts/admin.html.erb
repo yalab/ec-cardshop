@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <title>管理画面 | カードショップ</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-gray-900">
+    <header class="bg-slate-800 text-white">
+      <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-5 px-4 py-3 text-sm">
+        <span class="mr-auto font-bold">管理画面</span>
+        <% if current_admin %>
+          <%= link_to "カード", admin_cards_path %>
+          <%= link_to "注文", admin_orders_path %>
+          <%= button_to "ログアウト", admin_session_path, method: :delete, class: "cursor-pointer" %>
+        <% end %>
+      </nav>
+    </header>
+    <main class="mx-auto max-w-5xl px-4 py-8">
+      <% if flash[:notice] %><p role="status" class="mb-6 rounded-md bg-green-50 px-4 py-3 text-sm text-green-800"><%= flash[:notice] %></p><% end %>
+      <% if flash[:alert] %><p role="alert" class="mb-6 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800"><%= flash[:alert] %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

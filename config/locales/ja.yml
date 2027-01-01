@@ -1,0 +1,38 @@
+ja:
+  activerecord:
+    models:
+      card: カード
+      listing: 出品
+    attributes:
+      user:
+        email_address: メールアドレス
+        password: パスワード
+        password_confirmation: パスワード（確認）
+      admin_user:
+        email_address: メールアドレス
+        password: パスワード
+      card:
+        game: タイトル
+        name: カード名
+        set_name: 収録セット
+        card_number: 番号
+        rarity: レアリティ
+        description: 説明
+        image: 画像
+        listings: 出品
+      listing:
+        condition: 状態
+        language: 言語
+        finish: 加工
+        price_yen: 価格(税込)
+        stock: 在庫
+        order_items: 注文明細
+      order:
+        shipping_name: お名前
+        shipping_postal_code: 郵便番号
+        shipping_address: 住所
+        shipping_phone: 電話番号
+      api_token:
+        name: 名前
+        order_limit_yen: 1回の上限
+        daily_limit_yen: 24時間の上限

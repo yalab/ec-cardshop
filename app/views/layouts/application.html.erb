@@ -1,28 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
-    <title><%= content_for(:title) || "Ec Cardshop" %></title>
+    <title><%= content_for(:title) ? "#{content_for(:title)} | " : "" %>カードショップ</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Ec Cardshop">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="トレーディングカードの通販。AIエージェント向けの API と MCP サーバーがあります。">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+    <%= yield :head %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-screen bg-gray-50 text-gray-900">
+    <header class="border-b border-gray-200 bg-white">
+      <nav aria-label="メイン" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
+        <%= link_to "カードショップ", root_path, class: "mr-auto text-lg font-bold" %>
+        <%= link_to "カート (#{cart_count})", cart_path, class: "font-semibold" %>
+        <% if authenticated? %>
+          <%= link_to "注文履歴", orders_path %>
+          <%= link_to "AI連携", api_tokens_path %>
+          <%= button_to "ログアウト", session_path, method: :delete, class: "cursor-pointer text-gray-600" %>
+        <% else %>
+          <%= link_to "ログイン", new_session_path %>
+          <%= link_to "会員登録", new_registration_path %>
+        <% end %>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8">
+      <% if flash[:notice] %><p role="status" class="mb-6 rounded-md bg-green-50 px-4 py-3 text-sm text-green-800"><%= flash[:notice] %></p><% end %>
+      <% if flash[:alert] %><p role="alert" class="mb-6 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800"><%= flash[:alert] %></p><% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="mx-auto max-w-6xl px-4 py-8 text-xs text-gray-500">
+      価格はすべて税込です。AIエージェントの方は <%= link_to "llms.txt", "/llms.txt", class: "underline" %> を参照してください。
+    </footer>
   </body>
 </html>

@@ -1,0 +1,33 @@
+<% content_for :title, "カート" %>
+<h1 class="mb-4 text-2xl font-bold">カート</h1>
+
+<% if @items.empty? %>
+  <p class="text-gray-600">カートは空です。<%= link_to "カードを探す", root_path, class: "underline" %></p>
+<% else %>
+  <ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+    <% @items.each do |item| %>
+      <% listing = item.listing %>
+      <li class="flex flex-wrap items-center gap-4 p-4">
+        <div class="mr-auto">
+          <%= link_to listing.card.name, card_path(listing.card), class: "font-semibold underline" %>
+          <p class="text-xs text-gray-500"><%= listing.detail %></p>
+          <% if !listing.published? %>
+            <p class="text-sm text-red-700">販売を終了しました。削除してください。</p>
+          <% elsif item.quantity > listing.stock %>
+            <p class="text-sm text-red-700">在庫が足りません（残り <%= listing.stock %> 点）。</p>
+          <% end %>
+        </div>
+        <p><%= yen listing.price_yen %></p>
+        <%= form_with url: cart_item_path(item), method: :patch, class: "flex items-center gap-2" do |f| %>
+          <%= number_field_tag :quantity, item.quantity, min: 1, max: Listing::MAX_PER_ORDER, id: "quantity_#{item.id}", "aria-label": "#{listing.card.name} の数量", class: "#{input_classes} w-20" %>
+          <%= f.submit "更新", name: nil, class: button_classes(:secondary) %>
+        <% end %>
+        <%= button_to "削除", cart_item_path(item), method: :delete, class: button_classes(:danger), "aria-label": "#{listing.card.name} を削除" %>
+      </li>
+    <% end %>
+  </ul>
+  <div class="mt-6 flex flex-col items-end gap-3">
+    <p class="text-xl font-bold">合計 <%= yen current_cart.total_yen %> <span class="text-sm font-normal text-gray-500">(税込)</span></p>
+    <%= link_to authenticated? ? "購入手続きへ" : "ログインして購入手続きへ", new_order_path, class: button_classes %>
+  </div>
+<% end %>

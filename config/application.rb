@@ -8,6 +8,9 @@ Bundler.require(*Rails.groups)
 
 module EcCardshop
   class Application < Rails::Application
+    config.time_zone = "Tokyo"
+    config.i18n.default_locale = :ja
+    config.i18n.available_locales = %i[ja en]
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 

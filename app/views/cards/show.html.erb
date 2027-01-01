@@ -1,0 +1,33 @@
+<% content_for :title, @card.name %>
+<% content_for :head, product_json_ld(@card, @listings) %>
+
+<div class="grid gap-8 md:grid-cols-[280px_1fr]">
+  <div><%= card_image @card, :large, class: "w-full rounded-lg" %></div>
+  <div>
+    <p class="text-sm text-gray-500"><%= @card.game %> / <%= @card.set_name %> <%= @card.card_number %> <%= @card.rarity %></p>
+    <h1 class="mb-3 text-2xl font-bold"><%= @card.name %></h1>
+    <%= simple_format @card.description, class: "mb-6 text-sm text-gray-700" %>
+
+    <h2 class="mb-2 font-semibold">販売中の商品</h2>
+    <ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+      <% @listings.each do |listing| %>
+        <li class="flex flex-wrap items-center gap-4 p-4">
+          <div class="mr-auto">
+            <p class="font-semibold">状態 <%= Listing::CONDITIONS[listing.condition] %></p>
+            <p class="text-xs text-gray-500"><%= Listing::LANGUAGES[listing.language] %> / <%= Listing::FINISHES[listing.finish] %> / 在庫 <%= listing.stock %></p>
+          </div>
+          <p class="text-lg font-bold"><%= yen listing.price_yen %></p>
+          <% if listing.stock.positive? %>
+            <%= form_with url: cart_items_path, class: "flex items-center gap-2" do |f| %>
+              <%= hidden_field_tag :listing_id, listing.id, id: nil %>
+              <%= select_tag :quantity, options_for_select(1..listing.max_quantity), id: "quantity_#{listing.id}", "aria-label": "数量 (状態#{listing.condition})", class: input_classes %>
+              <%= f.submit "カートに入れる", name: nil, class: button_classes %>
+            <% end %>
+          <% else %>
+            <p class="text-sm text-red-700">在庫切れ</p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

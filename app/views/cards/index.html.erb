@@ -1,0 +1,45 @@
+<h1 class="mb-4 text-2xl font-bold">カード一覧</h1>
+
+<%= form_with url: root_path, method: :get, class: "mb-8 flex flex-wrap items-end gap-3", role: "search" do |f| %>
+  <label class="flex flex-col text-xs text-gray-600">キーワード
+    <%= f.search_field :q, value: params[:q], placeholder: "カード名・セット・番号", class: input_classes %></label>
+  <label class="flex flex-col text-xs text-gray-600">タイトル
+    <%= f.select :game, @games, { include_blank: "すべて", selected: params[:game] }, class: input_classes %></label>
+  <label class="flex flex-col text-xs text-gray-600">レアリティ
+    <%= f.select :rarity, @rarities, { include_blank: "すべて", selected: params[:rarity] }, class: input_classes %></label>
+  <label class="flex flex-col text-xs text-gray-600">状態
+    <%= f.select :condition, Listing::CONDITIONS.invert.to_a, { include_blank: "すべて", selected: params[:condition] }, class: input_classes %></label>
+  <label class="flex flex-col text-xs text-gray-600">上限価格(円)
+    <%= f.number_field :max_price, value: params[:max_price], min: 1, class: "#{input_classes} w-28" %></label>
+  <label class="flex items-center gap-1 py-2 text-sm"><%= f.check_box :in_stock, { checked: params[:in_stock] == "1", include_hidden: false }, "1" %> 在庫ありのみ</label>
+  <%= f.submit "検索", name: nil, class: button_classes %>
+<% end %>
+
+<% if @cards.empty? %>
+  <p class="text-gray-600">条件に合うカードはありません。<%= link_to "条件をクリア", root_path, class: "underline" %></p>
+<% else %>
+  <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <% @cards.each do |card| %>
+      <% listings = card.published_listings %>
+      <li class="rounded-lg border border-gray-200 bg-white p-3">
+        <%= link_to card_path(card), class: "block" do %>
+          <%= card_image card, :thumb, class: "w-full rounded-md" %>
+          <h2 class="mt-2 font-semibold"><%= card.name %></h2>
+          <p class="text-xs text-gray-500"><%= card.set_name %> <%= card.card_number %> <%= card.rarity %></p>
+          <% available = listings.select { _1.stock.positive? } %>
+          <% if available.any? %>
+            <p class="mt-1 font-bold"><%= yen available.map(&:price_yen).min %><span class="text-xs font-normal">〜</span></p>
+          <% else %>
+            <p class="mt-1 text-sm text-red-700">在庫切れ</p>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% query = request.query_parameters.except("page") %>
+<nav aria-label="ページ送り" class="mt-8 flex justify-between text-sm">
+  <%= link_to_if @page > 1, "← 前へ", root_path(query.merge(page: @page - 1)) do %><span></span><% end %>
+  <%= link_to_if @has_next, "次へ →", root_path(query.merge(page: @page + 1)) do %><span></span><% end %>
+</nav>

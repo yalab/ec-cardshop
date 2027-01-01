@@ -1,0 +1,25 @@
+<% content_for :title, "購入手続き" %>
+<h1 class="mb-4 text-2xl font-bold">ご注文の確認</h1>
+
+<ul class="mb-4 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+  <% @items.each do |item| %>
+    <li class="flex flex-wrap justify-between gap-2 p-4">
+      <div><p class="font-semibold"><%= item.listing.card.name %></p><p class="text-xs text-gray-500"><%= item.listing.detail %></p></div>
+      <p><%= yen item.listing.price_yen %> × <%= item.quantity %></p>
+    </li>
+  <% end %>
+</ul>
+<p class="mb-1 text-right text-xl font-bold">合計 <%= yen @total %></p>
+<p class="mb-6 text-right text-xs text-gray-500">うち消費税 <%= yen Order.included_tax(@total) %></p>
+<p class="mb-6 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">オンライン決済は準備中です。注文後のお支払い方法は別途ご案内します。</p>
+
+<%= form_with url: orders_path, class: "flex max-w-lg flex-col gap-4" do |f| %>
+  <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || SecureRandom.uuid %>
+  <%= hidden_field_tag :expected_total_yen, @total %>
+  <%= hidden_field_tag :cart_snapshot, @snapshot %>
+  <% { name: [ "お名前", "name" ], postal_code: [ "郵便番号 (123-4567)", "postal-code" ], address: [ "住所", "street-address" ], phone: [ "電話番号", "tel" ] }.each do |field, (label, autocomplete)| %>
+    <label class="flex flex-col text-sm"><%= label %>
+      <%= text_field_tag "shipping[#{field}]", @shipping[field], required: true, autocomplete: autocomplete, class: input_classes %></label>
+  <% end %>
+  <%= f.submit "注文を確定する", name: nil, class: button_classes %>
+<% end %>

@@ -1,24 +1,37 @@
-# README
+# ec-cardshop
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+トレーディングカードの EC サイトです。人がブラウザで買うことも、AI エージェントが API や MCP で買うこともできます。
 
-Things you may want to cover:
+- Ruby 4.0 / Rails 8.1 / PostgreSQL / Hotwire / Tailwind
+- 本番環境: Google Cloud (Cloud Run + Cloud SQL + Cloud Storage)
 
-* Ruby version
+## ドキュメント
 
-* System dependencies
+| 文書 | 内容 |
+|------|------|
+| [docs/design.md](docs/design.md) | 何をどう作ったか、なぜそうしたか、まだ無いもの |
+| [docs/ai-purchasing.md](docs/ai-purchasing.md) | AI エージェントからの購入 (API / MCP) |
+| [docs/testing.md](docs/testing.md) | テストと mutation test |
+| [docs/deployment.md](docs/deployment.md) | GCP へのデプロイ手順 |
 
-* Configuration
+## 開発環境
 
-* Database creation
+Ruby (`.ruby-version`)、Docker、libvips が必要です。
 
-* Database initialization
+```sh
+docker compose up -d                 # PostgreSQL (localhost:5433)
+bin/setup --skip-server
+ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='12文字以上のパスワード' bin/rails admin:create
+bin/dev                              # http://localhost:3000
+```
 
-* How to run the test suite
+管理画面は `/admin` です。`bin/rails db:seed` でサンプルのカードが入ります。
 
-* Services (job queues, cache servers, search engines, etc.)
+## 確認
 
-* Deployment instructions
-
-* ...
+```sh
+bin/rails test
+bin/mutation      # スコアが 85% 未満なら失敗
+bin/rubocop
+bin/brakeman
+```

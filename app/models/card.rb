@@ -27,7 +27,7 @@ class Card < ApplicationRecord
     %i[condition language finish].each do |key|
       listings = listings.where(key => params[key].to_s) if params[key].present?
     end
-    listings = listings.where(price_yen: ..params[:max_price].to_i) if params[:max_price].present?
+    listings = listings.where(price_yen: ..params[:max_price].to_s.to_i) if params[:max_price].present?
     listings = listings.in_stock if ActiveModel::Type::Boolean.new.cast(params[:in_stock])
 
     cards.where(id: listings.select(:card_id)).order(:name, :id)

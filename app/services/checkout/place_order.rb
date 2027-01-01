@@ -9,7 +9,7 @@ module Checkout
     def initialize(user:, items:, shipping:, expected_total_yen:, idempotency_key:, source:, api_token: nil)
       @user = user
       @items = items
-      shipping = shipping.to_h.with_indifferent_access
+      shipping = (shipping.respond_to?(:permitted?) || shipping.is_a?(Hash) ? shipping.to_h : {}).with_indifferent_access
       @shipping = SHIPPING_FIELDS.to_h { [ _1, shipping[_1].to_s.strip ] }
       @expected_total_yen = Integer(expected_total_yen.to_s, 10, exception: false)
       @idempotency_key = idempotency_key.to_s
@@ -88,7 +88,7 @@ module Checkout
       end
 
       def fingerprint
-        items = Array(@items).map { |i| i.to_h.with_indifferent_access.values_at(:listing_id, :quantity).map(&:to_s) }.sort
+        items = Array(@items).map { |i| i.is_a?(Hash) ? i.with_indifferent_access.values_at(:listing_id, :quantity).map(&:to_s) : [ i.to_s ] }.sort
         OpenSSL::Digest::SHA256.hexdigest([ items, @shipping, @expected_total_yen ].to_json)
       end
   end

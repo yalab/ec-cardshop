@@ -3,7 +3,7 @@ class CardsController < ApplicationController
   PER_PAGE = 24
 
   def index
-    @page = params[:page].to_i.clamp(1, 10_000)
+    @page = params[:page].to_s.to_i.clamp(1, 10_000)
     cards = Card.search(params).includes(:listings).with_attached_image
       .offset((@page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
     @has_next = cards.size > PER_PAGE

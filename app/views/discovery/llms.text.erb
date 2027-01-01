@@ -1,0 +1,18 @@
+# カードショップ (Trading card shop, Japan)
+
+> Buy trading cards. Prices are JPY and include tax. Browsing and quoting need no account; ordering needs an API token the user issues.
+
+## How to buy
+1. Search: GET <%= api_v1_cards_url %>?q=...&in_stock=true
+2. Quote: POST <%= api_v1_quote_url %> with {"items":[{"listing_id":1,"quantity":1}]}
+3. Confirm the lines, total and shipping address with the user.
+4. Order: POST <%= api_v1_orders_url %> with headers "Authorization: Bearer <token>" and "Idempotency-Key: <unique per order>",
+   body {"items":[...],"expected_total_yen":0,"shipping":{"name":"","postal_code":"123-4567","address":"","phone":""}}
+5. If the response status is "awaiting_approval", give approval_url to the user. Stock is not reserved until they approve.
+
+The user issues tokens (and sets spending limits) at <%= api_tokens_url %>. Never ask for their password.
+Online payment is not available yet.
+
+## References
+- [OpenAPI](<%= api_v1_openapi_url %>)
+- MCP server (Streamable HTTP): <%= request.base_url %>/mcp

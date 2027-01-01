@@ -1,0 +1,201 @@
+openapi: 3.1.0
+info:
+  title: Card shop API
+  version: "1.0"
+  description: Browse, quote and order trading cards. Amounts are JPY including tax. Errors use application/problem+json with a stable code.
+servers:
+  - url: /
+paths:
+  /api/v1/cards:
+    get:
+      operationId: searchCards
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: game, in: query, schema: { type: string } }
+        - { name: rarity, in: query, schema: { type: string } }
+        - { name: condition, in: query, schema: { type: string, enum: [S, A, B, C] } }
+        - { name: language, in: query, schema: { type: string, enum: [ja, en] } }
+        - { name: finish, in: query, schema: { type: string, enum: [normal, foil] } }
+        - { name: max_price, in: query, schema: { type: integer } }
+        - { name: in_stock, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200": { description: Cards, content: { application/json: { schema: { $ref: "#/components/schemas/CardList" } } } }
+  /api/v1/cards/{id}:
+    get:
+      operationId: getCard
+      parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ]
+      responses:
+        "200": { description: Card, content: { application/json: { schema: { $ref: "#/components/schemas/Card" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/quote:
+    post:
+      operationId: quoteOrder
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [items], properties: { items: { $ref: "#/components/schemas/Items" } } } } }
+      responses:
+        "200": { description: Quote, content: { application/json: { schema: { $ref: "#/components/schemas/Quote" } } } }
+        "422": { $ref: "#/components/responses/Problem" }
+  /api/v1/orders:
+    get:
+      operationId: listOrders
+      security: [ { bearer: [] } ]
+      responses:
+        "200": { description: Orders created with this token, content: { application/json: { schema: { type: object, required: [orders], properties: { orders: { type: array, items: { $ref: "#/components/schemas/Order" } } } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+    post:
+      operationId: placeOrder
+      security: [ { bearer: [] } ]
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 200 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, shipping, expected_total_yen]
+              properties:
+                items: { $ref: "#/components/schemas/Items" }
+                expected_total_yen: { type: integer, description: total_yen from the quote the user agreed to }
+                shipping: { $ref: "#/components/schemas/Shipping" }
+      responses:
+        "201": { description: Created. status may be awaiting_approval, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "200": { description: Replay of an earlier request with the same key, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/v1/orders/{number}:
+    get:
+      operationId: getOrder
+      security: [ { bearer: [] } ]
+      parameters: [ { name: number, in: path, required: true, schema: { type: string } } ]
+      responses:
+        "200": { description: Order, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/orders/{number}/cancel:
+    post:
+      operationId: cancelOrder
+      security: [ { bearer: [] } ]
+      parameters: [ { name: number, in: path, required: true, schema: { type: string } } ]
+      responses:
+        "200": { description: Cancelled order, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "409": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, description: Issued by the user at /api_tokens }
+  responses:
+    Problem:
+      description: Error
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+  schemas:
+    Problem:
+      type: object
+      required: [status, code, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          enum: [empty_order, invalid_items, invalid_shipping, invalid_request, invalid_json, idempotency_key_required, idempotency_key_reused,
+                 out_of_stock, price_changed, invalid_state, too_many_open_orders, unauthorized, not_found, rate_limited]
+        detail: { type: string }
+        errors: {}
+    Listing:
+      type: object
+      required: [listing_id, condition, language, finish, price_yen, stock]
+      additionalProperties: false
+      properties:
+        listing_id: { type: integer }
+        condition: { type: string, enum: [S, A, B, C] }
+        language: { type: string, enum: [ja, en] }
+        finish: { type: string, enum: [normal, foil] }
+        price_yen: { type: integer }
+        stock: { type: integer }
+    Card:
+      type: object
+      required: [id, game, name, set_name, card_number, rarity, description, url, listings]
+      additionalProperties: false
+      properties:
+        id: { type: integer }
+        game: { type: string }
+        name: { type: string }
+        set_name: { type: string }
+        card_number: { type: string }
+        rarity: { type: string }
+        description: { type: string }
+        url: { type: string }
+        listings: { type: array, items: { $ref: "#/components/schemas/Listing" } }
+    CardList:
+      type: object
+      required: [cards, page, has_next]
+      properties:
+        cards: { type: array, items: { $ref: "#/components/schemas/Card" } }
+        page: { type: integer }
+        has_next: { type: boolean }
+    Items:
+      type: array
+      minItems: 1
+      maxItems: 50
+      items:
+        type: object
+        required: [listing_id, quantity]
+        properties:
+          listing_id: { type: integer }
+          quantity: { type: integer, minimum: 1, maximum: 10 }
+    Shipping:
+      type: object
+      required: [name, postal_code, address, phone]
+      properties:
+        name: { type: string }
+        postal_code: { type: string, pattern: "^\\d{3}-?\\d{4}$" }
+        address: { type: string }
+        phone: { type: string }
+    Quote:
+      type: object
+      required: [lines, total_yen, tax_yen]
+      properties:
+        total_yen: { type: integer }
+        tax_yen: { type: integer }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [listing_id, name, detail, quantity, unit_price_yen, subtotal_yen, available]
+            properties:
+              listing_id: { type: integer }
+              name: { type: string }
+              detail: { type: string }
+              quantity: { type: integer }
+              unit_price_yen: { type: integer }
+              subtotal_yen: { type: integer }
+              available: { type: boolean }
+    Order:
+      type: object
+      required: [number, status, total_yen, tax_yen, created_at, expires_at, url, items]
+      additionalProperties: false
+      properties:
+        number: { type: string }
+        status: { type: string, enum: [awaiting_approval, pending_payment, paid, shipped, cancelled] }
+        total_yen: { type: integer }
+        tax_yen: { type: integer }
+        created_at: { type: string }
+        expires_at: { type: [string, "null"] }
+        url: { type: string }
+        approval_url: { type: string }
+        next_step: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [listing_id, name, detail, unit_price_yen, quantity]
+            properties:
+              listing_id: { type: integer }
+              name: { type: string }
+              detail: { type: string }
+              unit_price_yen: { type: integer }
+              quantity: { type: integer }

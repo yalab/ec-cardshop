@@ -20,6 +20,20 @@ Rails.application.routes.draw do
   end
   resources :api_tokens, only: %i[index create destroy]
 
+  namespace :api do
+    namespace :v1 do
+      resources :cards, only: %i[index show]
+      resource :quote, only: :create
+      resources :orders, only: %i[index show create] do
+        post :cancel, on: :member
+      end
+      get "openapi.yaml", to: "openapi#show", as: :openapi, format: false
+    end
+  end
+  match "mcp", to: "mcp#handle", via: %i[get post delete]
+  get "llms.txt", to: "discovery#llms", as: :llms, format: false
+  get "sitemap.xml", to: "discovery#sitemap", as: :sitemap, format: false
+
   namespace :admin do
     root "cards#index"
     resource :session, only: %i[new create destroy]

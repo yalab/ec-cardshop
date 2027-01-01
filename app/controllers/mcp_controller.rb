@@ -15,7 +15,7 @@ class McpController < ActionController::API
       stateless: true, enable_json_response: true, serve_subscriptions_listen: false,
       allowed_hosts: [ request.host ]
     )
-    request.body.rewind
+    request.body&.rewind
     status, headers, body = transport.handle_request(Rack::Request.new(request.env))
     headers.each { |key, value| response.headers[key] = value }
     chunks = +""
